@@ -1,0 +1,73 @@
+services:
+  minio:
+    image: minio/minio:latest
+    command: server /data --address ":80" --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+
+  annex:
+    build:
+      context: .
+      dockerfile: docker/annex/Dockerfile
+      network: host
+      args:
+        HTTP_PROXY: ${HTTP_PROXY:-http://127.0.0.1:7890}
+        HTTPS_PROXY: ${HTTPS_PROXY:-http://127.0.0.1:7890}
+        ALL_PROXY: ${ALL_PROXY:-socks5://127.0.0.1:7890}
+        NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1,.local}
+    environment:
+      CENTRAL_REPO: /srv/annex/central.git
+      GIT_ANNEX_BIN: /opt/git-annex.linux/git-annex
+      ANNEX_SEED_NAME: central-seed
+      ANNEX_BARE_NAME: central-bare
+      GIT_AUTHOR_NAME: Annex Demo
+      GIT_AUTHOR_EMAIL: annex-demo@example.com
+      GIT_COMMITTER_NAME: Annex Demo
+      GIT_COMMITTER_EMAIL: annex-demo@example.com
+    volumes:
+      - annex_repo:/srv/annex
+
+  node:
+    build:
+      context: .
+      dockerfile: docker/node/Dockerfile
+      network: host
+      args:
+        HTTP_PROXY: ${HTTP_PROXY:-http://127.0.0.1:7890}
+        HTTPS_PROXY: ${HTTPS_PROXY:-http://127.0.0.1:7890}
+        ALL_PROXY: ${ALL_PROXY:-socks5://127.0.0.1:7890}
+        NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1,.local}
+    depends_on:
+      - minio
+      - annex
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+      GIT_ANNEX_BIN: /opt/git-annex.linux/git-annex
+      DEMO_REPO_DIR: /workspace/repo
+      CENTRAL_REPO_PATH: /srv/annex/central.git
+      MINIO_ENDPOINT: http://minio
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin
+      MINIO_REGION: us-east-1
+      MINIO_MAIN_BUCKET: annex-main
+      MINIO_BACKUP_BUCKET: annex-backup
+      GIT_AUTHOR_NAME: Annex Demo
+      GIT_AUTHOR_EMAIL: annex-demo@example.com
+      GIT_COMMITTER_NAME: Annex Demo
+      GIT_COMMITTER_EMAIL: annex-demo@example.com
+    ports:
+      - "3000:3000"
+    volumes:
+      - annex_repo:/srv/annex
+      - node_workspace:/workspace
+
+volumes:
+  minio_data:
+  annex_repo:
+  node_workspace:
