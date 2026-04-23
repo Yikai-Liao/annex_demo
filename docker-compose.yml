@@ -16,10 +16,10 @@ services:
       dockerfile: docker/annex/Dockerfile
       network: host
       args:
-        HTTP_PROXY: ${HTTP_PROXY:-http://127.0.0.1:7890}
-        HTTPS_PROXY: ${HTTPS_PROXY:-http://127.0.0.1:7890}
-        ALL_PROXY: ${ALL_PROXY:-socks5://127.0.0.1:7890}
-        NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1,.local}
+        HTTP_PROXY: ${HTTP_PROXY:-}
+        HTTPS_PROXY: ${HTTPS_PROXY:-}
+        ALL_PROXY: ${ALL_PROXY:-}
+        NO_PROXY: ${NO_PROXY:-}
     environment:
       CENTRAL_REPO: /srv/annex/central.git
       GIT_ANNEX_BIN: /opt/git-annex.linux/git-annex
@@ -38,10 +38,10 @@ services:
       dockerfile: docker/node/Dockerfile
       network: host
       args:
-        HTTP_PROXY: ${HTTP_PROXY:-http://127.0.0.1:7890}
-        HTTPS_PROXY: ${HTTPS_PROXY:-http://127.0.0.1:7890}
-        ALL_PROXY: ${ALL_PROXY:-socks5://127.0.0.1:7890}
-        NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1,.local}
+        HTTP_PROXY: ${HTTP_PROXY:-}
+        HTTPS_PROXY: ${HTTPS_PROXY:-}
+        ALL_PROXY: ${ALL_PROXY:-}
+        NO_PROXY: ${NO_PROXY:-}
     depends_on:
       - minio
       - annex

@@ -13,14 +13,7 @@ RUN HTTP_PROXY="${HTTP_PROXY}" \
     https_proxy="${HTTPS_PROXY}" \
     all_proxy="${ALL_PROXY}" \
     no_proxy="${NO_PROXY}" \
-    rm -f /etc/apt/sources.list.d/debian.sources \
-    && printf '%s\n' \
-        'deb http://mirrors.tuna.tsinghua.edu.cn/debian/ bookworm main contrib non-free non-free-firmware' \
-        'deb http://mirrors.tuna.tsinghua.edu.cn/debian/ bookworm-updates main contrib non-free non-free-firmware' \
-        'deb http://mirrors.tuna.tsinghua.edu.cn/debian/ bookworm-backports main contrib non-free non-free-firmware' \
-        'deb http://mirrors.tuna.tsinghua.edu.cn/debian-security bookworm-security main contrib non-free non-free-firmware' \
-        > /etc/apt/sources.list \
-    && apt-get update \
+    apt-get update \
     && apt-get install -y --no-install-recommends \
         ca-certificates \
         git \
